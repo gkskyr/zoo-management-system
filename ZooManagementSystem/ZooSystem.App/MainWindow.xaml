@@ -1,0 +1,38 @@
+﻿<Window x:Class="ZooSystem.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ZooSystem.App.ViewModels"
+        xmlns:v="clr-namespace:ZooSystem.App.Views"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="{Binding WindowTitle}" Height="600" Width="900" 
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+            <v:LoginView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CaregiverViewModel}">
+            <v:CaregiverView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VetViewModel}">
+            <v:VetView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InventoryViewModel}">
+            <v:InventoryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AccountantViewModel}">
+            <v:AccountantView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ManagerViewModel}">
+            <v:ManagerView/>
+        </DataTemplate>
+        <!-- Add other DataTemplates for Dashboard/Role ViewModels later -->
+    </Window.Resources>
+
+    <Grid>
+        <ContentControl Content="{Binding CurrentView}"/>
+    </Grid>
+</Window>

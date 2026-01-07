@@ -1,0 +1,185 @@
+<UserControl x:Class="ZooSystem.App.Views.ManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZooSystem.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:ManagerViewModel}"
+             d:DesignHeight="700" d:DesignWidth="1000">
+    <TabControl Margin="10">
+        <!-- Overview / Dashboard -->
+        <TabItem Header="Dashboard">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Zoo Overview &amp; Analytics" FontSize="20" FontWeight="Bold" Margin="10"/>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="Total Expenses" FontSize="16" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding GrandTotalExpenses, StringFormat=C2}" FontSize="32" Foreground="DarkRed"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Margin="10">
+                        <TextBlock Text="[Chart Visualization Placeholder]" 
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+                    </Border>
+                </Grid>
+            </Grid>
+        </TabItem>
+
+        <!-- Animals Management -->
+        <TabItem Header="Animals">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+                
+                <GroupBox Header="Animal List">
+                    <ListView ItemsSource="{Binding Animals}">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" Width="100"/>
+                                <GridViewColumn Header="Species" DisplayMemberBinding="{Binding Species}" Width="100"/>
+                                <GridViewColumn Header="Age" DisplayMemberBinding="{Binding Age}" Width="50"/>
+                                <GridViewColumn Header="Arrival" DisplayMemberBinding="{Binding ArrivalDate, StringFormat=d}" Width="100"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </GroupBox>
+
+                <GroupBox Grid.Column="1" Header="Add New Animal" Margin="10,0,0,0">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Name:"/>
+                        <TextBox Text="{Binding NewAnimalName}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Scientific Name (Start typing...):"/>
+                        <TextBox Text="{Binding NewAnimalScientificName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,2"/>
+                        <ListBox ItemsSource="{Binding ScientificNameSuggestions}" 
+                                 SelectedItem="{Binding SelectedTaxonomyItem}"
+                                 Height="100" 
+                                 Visibility="{Binding IsSuggestionsVisible, Converter={StaticResource BoolToVis}}"
+                                 Margin="0,0,0,5" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 BorderThickness="1" BorderBrush="#4CAF50">
+                             <ListBox.ItemTemplate>
+                                 <DataTemplate>
+                                     <StackPanel Orientation="Horizontal">
+                                         <TextBlock Text="{Binding ScientificName}" FontWeight="Bold"/>
+
+                                         <!-- Common Name (Only if exists) -->
+                                         <TextBlock Text="{Binding CommonName, StringFormat=' ({0})'}" Foreground="#2E7D32" FontWeight="SemiBold">
+                                             <TextBlock.Style>
+                                                 <Style TargetType="TextBlock">
+                                                     <Style.Triggers>
+                                                         <DataTrigger Binding="{Binding CommonName}" Value="">
+                                                             <Setter Property="Visibility" Value="Collapsed"/>
+                                                         </DataTrigger>
+                                                         <DataTrigger Binding="{Binding CommonName}" Value="{x:Null}">
+                                                             <Setter Property="Visibility" Value="Collapsed"/>
+                                                         </DataTrigger>
+                                                     </Style.Triggers>
+                                                 </Style>
+                                             </TextBlock.Style>
+                                         </TextBlock>
+
+                                         <!-- Common Name 2 (Only if exists) -->
+                                         <TextBlock Text="{Binding CommonName2, StringFormat=' / {0}'}" Foreground="#E65100" FontWeight="SemiBold">
+                                             <TextBlock.Style>
+                                                 <Style TargetType="TextBlock">
+                                                     <Style.Triggers>
+                                                         <DataTrigger Binding="{Binding CommonName2}" Value="">
+                                                             <Setter Property="Visibility" Value="Collapsed"/>
+                                                         </DataTrigger>
+                                                         <DataTrigger Binding="{Binding CommonName2}" Value="{x:Null}">
+                                                             <Setter Property="Visibility" Value="Collapsed"/>
+                                                         </DataTrigger>
+                                                     </Style.Triggers>
+                                                 </Style>
+                                             </TextBlock.Style>
+                                         </TextBlock>
+
+                                         <TextBlock Text=" [" Foreground="Gray"/>
+                                         <TextBlock Text="{Binding Genus}" Foreground="Gray" FontStyle="Italic"/>
+                                         <TextBlock Text="]" Foreground="Gray"/>
+                                         
+                                         <TextBlock Text=" 🌍" Foreground="Blue" ToolTip="Distribution"/>
+                                         <TextBlock Text="{Binding NativeRange}" Foreground="Blue" FontSize="10" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="100" ToolTip="{Binding NativeRange}"/>
+                                     </StackPanel>
+                                 </DataTemplate>
+                             </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <TextBlock Text="Akademik İsim (Common Name 1):"/>
+                        <TextBox Text="{Binding NewAnimalCommonName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,5"/>
+                        
+                        <TextBlock Text="Halk Dili (Common Name 2):"/>
+                        <TextBox Text="{Binding NewAnimalCommonName2}" IsReadOnly="True" Background="#F0F0F0" Margin="0,0,0,5"/>
+                        <!-- Breed Removed -->
+                        <TextBlock Text="Age:"/>
+                        <TextBox Text="{Binding NewAnimalAge}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Diet:"/>
+                        <ComboBox ItemsSource="{Binding DietTypes}" SelectedItem="{Binding NewAnimalDiet}" Margin="0,0,0,10"/>
+                        <Button Content="Add Animal" Command="{Binding AddAnimalCommand}" Padding="10,5"/>
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </TabItem>
+
+        <!-- Personnel Management -->
+        <TabItem Header="Personnel">
+            <Grid Margin="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <GroupBox Header="Employees">
+                    <ListView ItemsSource="{Binding Employees}">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Name" DisplayMemberBinding="{Binding FirstName}" Width="100"/>
+                                <GridViewColumn Header="Role" DisplayMemberBinding="{Binding Role}" Width="100"/>
+                                <GridViewColumn Header="Salary" DisplayMemberBinding="{Binding Salary, StringFormat=C2}" Width="80"/>
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </GroupBox>
+
+                <GroupBox Grid.Column="1" Header="Add New Employee" Margin="10,0,0,0">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="First Name:"/>
+                        <TextBox Text="{Binding NewEmpFirstName}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Last Name:"/>
+                        <TextBox Text="{Binding NewEmpLastName}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Username:"/>
+                        <TextBox Text="{Binding NewEmpUsername}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Password:"/>
+                        <TextBox Text="{Binding NewEmpPassword}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Role:"/>
+                        <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding NewEmpRole}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Salary:"/>
+                        <TextBox Text="{Binding NewEmpSalary}" Margin="0,0,0,10"/>
+                        <Button Content="Hire Employee" Command="{Binding AddEmployeeCommand}" Padding="10,5"/>
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </TabItem>
+
+        <!-- Complaints -->
+        <TabItem Header="Complaints">
+            <DataGrid ItemsSource="{Binding Complaints}" AutoGenerateColumns="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat=d}"/>
+                    <DataGridTextColumn Header="From" Binding="{Binding Complainant.FirstName}"/>
+                    <DataGridTextColumn Header="Against" Binding="{Binding Accused.FirstName}"/>
+                    <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </TabItem>
+    </TabControl>
+</UserControl>

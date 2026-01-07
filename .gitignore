@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.ide
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# System
+thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# CSVs that might be large or temp (optional, keeping for now as they seem to be needed data)
+# eu_listings_*.csv
+
+# Local DB
+*.db
+*.mdf
+*.ldf
